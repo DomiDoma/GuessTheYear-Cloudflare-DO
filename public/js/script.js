@@ -331,7 +331,7 @@ function startNextRound() {
     // 1. Megállítjuk az előző zenét
     if (song) {
         song.pause();
-        song.currentTime = 0;
+        song.currentTime = 0; 
     }
 
     // 2. Felület (UI) alapállapotba állítása
