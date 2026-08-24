@@ -1,0 +1,7 @@
+1) npm install
+2) npx wrangler login
+3) npm run deploy
+4) Nyisd meg a deploy végén kapott https://....workers.dev címet
+5) Telefonról is ugyanezt a címet használd
+
+Nincs külön Render szerver, nincs külön WebSocket URL, nincs PeerJS.

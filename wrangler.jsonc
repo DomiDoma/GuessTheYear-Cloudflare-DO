@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "guess-the-year",
+  "main": "./src/index.js",
+  "compatibility_date": "2026-08-24",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GUESS_THE_YEAR_ROOMS",
+        "class_name": "GuessTheYearRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["GuessTheYearRoom"]
+    }
+  ]
+}

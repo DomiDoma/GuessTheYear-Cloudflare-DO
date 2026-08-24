@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GuessTheYear (beta)</title>
+    <link rel="shortcut icon" href="../media/favicon.png?" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/inputs.css" />
+    <link rel="stylesheet" href="../css/global.css" />
+    <link rel="stylesheet" href="../css/lobby.css" />
+</head>
+
+<body>
+    <div class="loader">
+        <img class="logo" src="../media/logo.webp" alt="">
+        <img class="load" src="../media/loading.svg" alt="" />
+        <p></p>
+    </div>
+
+
+    <div id="mainMenu" class="mainMenu">
+        <div class="dock ">
+            <div class="inner glow ">
+                <h3>LEADERBOARD</h3>
+                <div class="leaderboard">
+                    <div class="players">
+                    </div>
+                </div>
+                <div class="flex-space"></div>
+                <h3>QUICK SETTINGS</h3>
+                <div class="dock-segment glow">
+
+                    <h4 for="rounds">Rounds </h4>
+                    <div class="set-rounds">
+                        <div class="flex">
+                            <input type="number" id="rounds" min="1" max="20" value="5" />
+
+                        </div>
+                        <script>
+                            let r = localStorage.getItem("rounds");
+                            document.querySelector("#rounds").value = (r < 20 ? r : 20) || 5;
+                        </script>
+                    </div>
+                    <h4>Volume</h4>
+                    <div id="volumeSider" class="">
+                        <div class="flex">
+                            <input title="volume" type="range" id="volumeSlider" min="0" max="1" step="0.1" />
+                        </div>
+                    </div>
+                    <h4>Difficulty</h4>
+                    <div id="difficultySelector" class="flex">
+                        <button class="difficulty-option small" data-value="0"
+                            title="No timer. 3 cards at start.">Easy</button>
+                        <button class="difficulty-option small" data-value="1"
+                            title="Countdown timer. Less time to obtain perks. 3 cards at start.">Normal</button>
+                        <button id="hard" class="difficulty-option small" data-value="2"
+                            title="Countdown timer. 6 cards at start. Point loss when time's up. Costly perk abilities. Less obtainable perks.">
+                            Hard
+                        </button>
+                        <button id="gift" class="difficulty-option small gift  hidden" data-value="3"
+                            title="Hard mode with free perks.">
+                            Gift Mode
+                        </button>
+                    </div>
+                    <p></p>
+
+                </div>
+                <div class="action-buttons">
+                    <button onclick="loadInfo();openWindow('.info-panel');" class="infoBtn iconOnly"><img
+                            src="../media/info.svg" alt="" /></button>
+                    <button onclick="openWindow('.settings-panel')" class="settingsBtn iconOnly"><img
+                            src="../media/settings.svg" alt="" /></button>
+                    <button class="songsBtn"><img src="../media/albums.svg" alt="" />Manage Songs</button>
+                </div>
+
+
+            </div>
+
+
+        </div>
+        <div class="gameMenu">
+            <div class="logo-container" onclick="this.style.animation='logoEasterEgg 0.5s ease 3'"><img class=" logo"
+                    src="../media/logo.webp" alt=""></div>
+
+            <div class="gameButtons">
+                <button class="startGame mainBtn"><img src="../media/continue.svg" alt="" />Resume</button>
+                <button class="newGame mainBtn"><img src="../media/new.svg" alt="" />New</button>
+
+            </div>
+            <div class="code-window">
+            </div>
+        </div>
+        <div class="lobby glow ">
+            <h3>LOBBY</h3>
+            <div class="inner">
+                <div class="players"></div>
+                <div class="noPlayers"></div>
+            </div>
+            <div class="flex">
+
+                <button onclick="location.href='../client.html'" class="clientBtn"><img src="../media/device.svg"
+                        alt="" />Client</button>
+                <button onclick="openWindow('.players-panel')" class="settingsBtn"><img src="../media/add.svg"
+                        alt="" />Players</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="window players-panel addPlayer ">
+        <div class="header">
+            <h1>Manage Players</h1>
+            <button onclick="closeWindow('.players-panel')" class="small">X</button>
+        </div>
+        <div class="flex">
+            <div class="players-container">
+                <div class="inner">
+                    <h2>ARCHIVED PLAYERS</h2>
+                    <div class="noPlayers"></div>
+                    <div class="players">
+
+                    </div>
+                </div>
+            </div>
+            <div class="inner addmenu">
+                <h2>ADD NEW PLAYER</h2>
+                <h3>Choose Avatar</h3>
+                <div class="images"></div>
+                <h3>Player Name</h3>
+                <input type="text" id="playerName" maxlength="15" placeholder="name" />
+                <div class="save-btn-footer">
+                    <button id="savePlayerBtn" class="">
+                        <img src="../media/add.svg" alt="" />
+                        <p>Add New</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function openInNewTab(url) {
+            window.open(url, '_blank').focus();
+        }
+
+    </script>
+
+
+    <div class="window settings-panel ">
+        <div class="header">
+            <h2>Settings</h2>
+            <button onclick="closeWindow('.settings-panel')" class="small">X</button>
+        </div>
+        <div class="inner">
+            <button onclick="lessGraphicsMode()" class="lessGraphicsMode">Lower Graphics*</button>
+            <p class="gp-hint">*For browsers with no hardver acceleration</p>
+            <button onclick="lightMode()" class="lightMode">Light/Dark Mode</button>
+            <button id="exportBtn">Export Game Data (JSON)</button>
+            <input type="file" id="importFile" accept=".json" style="display:none">
+            <button id="importBtn">Import Game Data (JSON)</button>
+            <button class="remove-all-btn danger"><img src="../media/removePlayer.svg" alt="" />Remove
+                Players</button>
+            <button class="resetGame danger">
+                <img src="
+                                ../media/trash.svg" alt="" />Reset Game
+            </button>
+        </div>
+    </div>
+    <div class="info-panel window ">
+        <div class="header">
+            <h2>Info</h2>
+            <button onclick="closeWindow('.info-panel')" class="small">X</button>
+        </div>
+        <div class="inner">
+
+        </div>
+        <br>
+        <h2>Game elements and functions</h2>
+        <div class="desc">
+            <h3>Difficulty modes</h3>
+            <br>
+            <ul>
+                <li><b>Easy:</b> No timer. 3 cards at start</li>
+                <li><b>Normal:</b> Countdown timer. Less time to obtain perks. 3 cards at start</li>
+                <li><b>Hard:</b> Countdown timer. 6 cards at start. Point loss when time's up. Costly perk abilities.
+                    Less obtainable perks.</li>
+                <li><b>Gift Mode:</b> Hard mode with free perks. <i> Not available until certain game progress.</i></li>
+            </ul>
+
+            <br>
+            <h3>Connecting from a device</h3>
+            <br>
+            <p>You can open guesstheyear.eu on your device and enter the code given on the main page. If the main page
+                appears click on <button onclick="location.href='../client.html'" class="clientBtn"><img
+                        src="../media/device.svg" alt="" />Client</button>
+                If there are connectivity issues, try reloading both host, and client webpages. Be on the same network
+                with the host and the device. Generate a new room code with the refresh icon near the room code.
+            </p>
+            <br>
+            <ul>
+                <li><span class="status-dot online"></span> Player has a device connected. Answer can be submitted on
+                    device.</li>
+                <li><span class="status-dot"></span> Player has no connected device. Only host can control.</li>
+            </ul>
+            <br>
+            <h3>Players</h3>
+            <br>
+            <p>You can add and manage or new players by clicking <button onclick="openWindow('.players-panel')"
+                    class="settingsBtn"><img src="../media/add.svg" alt="" />Players</button>. Removing players from
+                lobby, only archives them. You can delete them
+                at the archived players list.</p>
+            <br>
+            <h3>Perks</h3>
+            <br>
+            <p>Answering correctly multiple times gives you perk rounds. The placable card becomes colorful when this
+                happens:
+                <button class="current perk"> Perk Round Look</button>
+                In normal and hard mode the perk can be obtain in only 20 sec. After the effect disappears you cannot
+                get perk for the round.
+                With perks you can help yourself by revealing the songs data, or even skip a song.
+            </p>
+            <br>
+            <ul>
+                <li><b>Memorizer:</b> Show you the already answered songs data on the cards. This is only available when
+                    you
+                    have at least one correctly answered year, as the other cards are generated in the begining of the
+                    game.
+                </li>
+                <li><b>Revealer:</b> Removes the blur from the song playing.</li>
+                <li><b>Skipper:</b> Gives you another song. Can be used multiple times.</li>
+            </ul>
+            <br>
+            <h3>Thief mode</h3>
+            <br>
+            <p>This feature is only available on connected devices. If you have at least 4 perks (8 in hard mode) you
+                can steal other player's points by answering correctly before them. If the thief player's answer is
+                incorrect the original player gets the point. !!! The thief can also steal the other's perks in perk
+                rounds.</p>
+
+
+        </div>
+        <br>
+    </div>
+    <div class="window camera">
+        <div class="header">
+            <h2>Take a Photo</h2>
+            <button onclick="closeWindow('.camera')" class="small">X</button>
+        </div>
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <div class="footer">
+            <button id="captureBtn">Capture & Save</button>
+        </div>
+    </div>
+</body>
+
+<div class="hueRotate"></div>
+<script src="../js/loader.js"></script>
+<script src="../js/realtime-config.js"></script>
+<script src="../js/peer-connection.js"></script>
+<script src="../js/lobby.js"></script>
+<script src="../js/windows.js"></script>
+<script src="../js/effects.js"></script>
+<script>
+    const slider = document.getElementById("volumeSlider");
+    const savedVolume = localStorage.getItem("volume") || 0.5;
+    slider.value = savedVolume;
+    slider.addEventListener("input", function () {
+        localStorage.setItem("volume", this.value);
+        menuSong.volume = this.value;
+        console.log(this.value);
+    });
+</script>
+<script src="../js/version.js"></script>
+
+</html>

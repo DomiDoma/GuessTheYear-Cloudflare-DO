@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuessTheYear</title>
+    <link rel="shortcut icon" href="../media/favicon.png" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/inputs.css">
+    <link rel="stylesheet" href="../css/game.css">
+</head>
+
+
+<body>
+    <div class="loader">
+        <img class="logo" src="../media/logo.webp" alt="">
+        <img src="../media/loading.svg" alt="">
+        <p></p>
+    </div>
+
+    <div class="flexer">
+        <button class="doubt-btn"><img src="../media/xmessage.svg" alt="">
+            <p>Doubt?!</p>
+        </button>
+        <button class="go-to-song-btn am" id="am"><img src="/media/amlogo.svg" alt="">
+            <p>Apple Music</p>
+        </button>
+        <button class="go-to-song-btn yt" id="yt"><img src="/media/ytlogo.svg" alt="">
+            <p>YouTube</p>
+        </button>
+        <button class="pauseBtn"><img src="../media/pauseb.svg" alt="">Pause</button>
+        <div class="pauseMenu window">
+            <img class="pause-logo" src="../media/logo.svg" alt="">
+            <h1>Game Paused</h1>
+            <div class="footer">
+                <div class="flex">
+
+                    <button class="exitBtn">
+                        <img src="../media/exit.svg" alt="">Exit
+                    </button>
+                    <button class="newGame">
+                        <img src="../media/new.svg" alt="">New
+                    </button>
+
+                </div>
+                <div class="code-window"></div>
+
+            </div>
+        </div>
+        <div class="header">
+            <div class="buttons">
+                <div class="exitBtnPlaceHolder"></div>
+                <h3 class="gameProgress">Round 0 / 20</h3>
+            </div>
+            <div class="edge-blur"></div>
+        </div>
+        <div class="sidePanel glow">
+            <div class="players"></div>
+        </div>
+        <div class="game">
+            <div class="musicSection">
+                <div class="diskHolder">
+                    <div class="controls">
+                        <img src="../media/play.svg" class="playBtn show"></img>
+                    </div>
+                    <div class="musicDisk spin">
+                        <div class="blur"></div>
+                    </div>
+                </div>
+                <div class="musicTitle"></div>
+
+            </div>
+            <div class="perksPanel">
+                <button id="p1" class="perkbtn" title="Show artists and titles on cards">
+                    <img src="../media/bulb.svg" alt="">
+                    <div>
+                        <h3>Memorizer</h3>
+                        <div class="info">
+                            <p class="perk-amount">0</p>
+                            <img src="../media/perk.svg" alt="">
+                        </div>
+
+                    </div>
+                    <div class="disable">白</div>
+                </button>
+                <button id="p2" class="perkbtn" title="Reveal current song">
+                    <img src="../media/eye.svg" alt="">
+                    <div>
+                        <h3>Revealer</h3>
+                        <div class="info">
+                            <p class="perk-amount">0</p>
+                            <img src="../media/perk.svg" alt="">
+                        </div>
+
+                    </div>
+                    <div class="disable">白</div>
+                </button>
+                <button id="p3" class="perkbtn" title="Get a new song">
+                    <img src="../media/skip.svg" alt="">
+                    <div>
+                        <h3>Skipper</h3>
+                        <div class="info">
+                            <p class="perk-amount">0</p>
+                            <img src="../media/perk.svg" alt="">
+                        </div>
+
+                    </div>
+                    <div class="disable">白</div>
+                </button>
+            </div>
+
+            <div class="cardSection ">
+                <div class="cards">
+
+                </div>
+            </div>
+            <div class="feedback">
+                <h1>Correct!</h1>
+                <div class="nextBtn">
+                    <div class="player">
+                        <img src="/media/profile/an1.png">
+                        <h2>Player's turn.</h2>
+                    </div>
+                    <h3>Continue</h3>
+                    <div class="progress"></div>
+                </div>
+            </div>
+            <div id="timerContainer">
+                <svg id="timerCircle" width="140" height="140">
+                    <circle id="progressCircle" cx="70" cy="70" r="60" stroke="rgb(0,255,0)" stroke-width="12"
+                        fill="none" stroke-dasharray="377" stroke-dashoffset="0" transform="rotate(-90 70 70)"
+                        stroke-linecap="round" />
+                </svg>
+                <div id="timer">30</div>
+            </div>
+
+
+        </div>
+        <div class="window doubt-panel">
+            <div class="header">
+                <h1>Doubt the Year?</h1>
+            </div>
+            <div>
+                <h3>Enter the correct year</h3>
+                <input type="text" min="1000" max="3000" placeholder="correct year" class="doubt-input">
+            </div>
+            <div class="footer">
+                <div class="details">
+                    <h3>
+                        The current player gets a new song if the release year is edited.
+                    </h3>
+                    <p style="color:orange"> NOTE: If player have put the wrong year
+                        in
+                        the correct place, still lost the point gained in this round if edited. </p>
+
+                </div>
+                <div class="controls">
+                    <div class="doubt-no linkbutton">Cancel</div>
+                    <button class="doubt-yes">Update Year</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="autoPlayFail">
+        <h2>Song is failing to load properly due to internet speed.</h2>
+        <p>OR browser may blocks autoplaying media. Have to manually play songs, or set browser autoplay settings.</p>
+    </div>
+
+
+
+
+
+    <div class="bg"></div>
+    <div class="endbg"></div>
+    <div class="winnerPanel">
+        <div class="main">
+            <div class="winner">
+                <h1>荘 The Winner is... </h1>
+                <div class="topbanner">#1</div>
+                <img src="" alt="">
+                <h1 class="name"></h1>
+                <h2 class="score"></h2>
+            </div>
+            <div class="players">
+                <div class="player"></div>
+            </div>
+        </div>
+        <div class="buttons">
+            <button class="exitBtnWin" onclick="GoTo('index.html')">
+                <img src="../media/exit.svg" alt="">Exit
+            </button>
+            <button class="newGame">
+                <img src="../media/new.svg" alt="">New Game
+            </button>
+
+        </div>
+        <div class="hueRotate"></div>
+    </div>
+</body>
+
+
+<script src="../js/loader.js"> </script>
+<script src="../js/windows.js"></script>
+<script src="../js/version.js"> </script>
+<script src="js/realtime-config.js"></script>
+<script src="js/peer-connection.js"></script>
+<script src="../js/script.js"></script>
+<script src="../js/effects.js"></script>
+
+
+</html>

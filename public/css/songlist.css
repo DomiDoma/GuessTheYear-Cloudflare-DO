@@ -1,0 +1,193 @@
+@media screen and (max-width: 1000px) {
+    .songsMenu {
+        overflow: auto;
+    }
+}
+
+.songsMenu {
+    display: flex;
+    justify-content: end;
+    height: 100vh;
+    width: 100vw;
+    gap: 1rem;
+    padding: 1rem;
+}
+.songsMenu > div {
+    width: 100%;
+    border-radius: 2rem;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.3), inset 0 -1rem 6rem rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    max-width: 33vw;
+}
+.songsMenu > div .toolbox {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    margin: 1rem;
+    height: 4rem;
+}
+.songsMenu > div .toolbox input {
+    min-width: 50%;
+}
+
+.songsMenu > div h3 {
+    text-wrap: nowrap;
+    text-transform: uppercase;
+    margin: 1rem 1rem -1rem 1rem;
+}
+.songsMenu > div .inner {
+    margin-top: -2em;
+    flex: 1;
+    overflow-y: auto;
+    --mask: linear-gradient(to top, rgba(0, 0, 0, 0) 0, rgb(0, 0, 0) 2rem, rgb(0, 0, 0) 95%, rgba(0, 0, 0, 0) 100%) 100% 50% / 100% 100% repeat-x;
+    -webkit-mask: var(--mask);
+    mask: var(--mask);
+    padding: 1rem;
+}
+
+.filter-buttons * {
+    width: 100% !important;
+}
+
+.search-container button {
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+.search-container input {
+    width: unset;
+}
+
+.songsMenu #results,
+.songsMenu #savedResultsContainer {
+    overflow-x: auto;
+}
+
+.songsMenu li {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    position: relative;
+    border-radius: 0.5rem;
+}
+.songsMenu li.wrong {
+    background-color: rgba(255, 0, 0, 0.2);
+}
+.songsMenu li:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+.songsMenu li.wrong span,
+.songsMenu li:hover span {
+    opacity: 0.6;
+}
+.songsMenu li .info {
+    font-size: smaller;
+    display: flex;
+    flex-direction: column;
+    margin-left: 0.5rem;
+    max-width: calc(100% - 5rem);
+    width: 100%;
+    padding: 0.2rem 0 0.2rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.songsMenu .info p,
+.songsMenu .info strong {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.songsMenu p {
+    opacity: 0.6;
+}
+.songsMenu p span {
+    opacity: 0;
+    cursor: text;
+}
+.songsMenu .search p span {
+    opacity: 1;
+    cursor: text;
+}
+.songsMenu img {
+    width: 2rem;
+    height: 2rem;
+    margin-left: 0.5rem;
+    object-fit: cover;
+    border-radius: 0.2rem;
+}
+.songsMenu .action-btn {
+    padding: 0.8rem;
+    margin: 0;
+    position: absolute;
+    right: 0.5rem;
+}
+
+.songsMenu .play-btn {
+    margin: 0;
+    position: absolute;
+    border: none;
+    opacity: 0;
+    left: 0.5rem;
+    border-radius: 0.2rem;
+    background-color: rgba(0, 0, 0, 0.8);
+}
+.songsMenu li:hover .play-btn {
+    opacity: 1;
+}
+.songsMenu li:hover .play-btn:hover {
+    transform: scale(1);
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+.songsMenu #controls {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(2, min-content);
+    justify-content: space-around;
+}
+.songsMenu #controls button {
+    margin: 0;
+}
+#decadeCounterDisplay label {
+    min-height: 1.6rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 0.5rem;
+    padding: 0.2rem 0.2rem 0.2rem 0.5rem;
+    margin-bottom: 0.2rem;
+}
+#decadeCounterDisplay label {
+    position: relative;
+    overflow: hidden;
+}
+#decadeCounterDisplay {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0 !important;
+}
+
+.decadeContainer,
+.genreContainer {
+    max-height: 10rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 0.5rem;
+    width: 50%;
+}
+#decadeCounterDisplay input:checked:after {
+    content: "";
+    position: absolute;
+    background-color: rgba(255, 255, 255, 0.1);
+    inset: 0;
+}
+.song-stats {
+    margin: 1rem;
+}
+h2 {
+    margin: 1rem 0 1rem 0;
+}

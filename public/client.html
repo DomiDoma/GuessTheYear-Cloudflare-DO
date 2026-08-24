@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>GuessTheYear Controller</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/inputs.css">
+    <link rel="stylesheet" href="/css/lobby.css">
+    <link rel="stylesheet" href="/css/client.css">
+    <script src="/js/realtime-config.js"></script>
+    <style>
+
+    </style>
+</head>
+
+<body>
+    <button class="unConnectBtn" onclick='unConnect()'>Exit</button>
+    <button class="pauseBtn" onclick="conn.send({ type: 'PAUSE_GAME' });">Pause</button>
+    <button class="continueBtn" onclick="conn.send({ type: 'CONTINUE_GAME' });">Next</button>
+    <div class="bg"></div>
+
+    <div id="loginArea">
+        <img class="logo" src="../media/logo.webp" alt="">
+
+        <div id="playerListArea" style="display:none;">
+            <h3>SELECT PLAYER</h3>
+            <div id="playerList"></div>
+            <button class="cornerBtn left leaveBtn" onclick="leaveRoom()"><img src="/media/exit.svg" alt="">Leave
+                Room</button>
+            <button class="cornerBtn addPlayerBtn" onclick="showAddPlayer()"><img src="/media/add.svg" alt="">New
+                Player</button>
+        </div>
+
+        <div id="connectInputs">
+            <h3>ROOM CODE</h3>
+            <input type="number" id="roomCode" placeholder="Code">
+            <div class="flex">
+                <div class="linkbutton cornerBtn left" onclick="location.href='index.html'">HOST GAME</div>
+                <button class="main-btn cornerBtn" id="connectBtn" onclick="startGame()"><img src="../media/connect.svg"
+                        alt="" />CONNECT</button>
+            </div>
+        </div>
+
+    </div>
+    <div id="addPlayerArea" class="window players-panel addPlayer">
+        <div class="header">
+            <h1>Add Player</h1>
+            <button onclick="hideAddPlayer()" class="small">X</button>
+        </div>
+        <div class="inner addmenu" style="display:block;">
+            <h3>Choose Avatar</h3>
+            <div class="images"></div>
+            <h3>Player Name</h3>
+            <input type="text" id="newPlayerName" maxlength="15" placeholder="name" />
+            <div class="save-btn-footer">
+                <button id="saveNewPlayerBtn" class="cornerBtn">
+                    <img src="../media/add.svg" alt="" />
+                    <p>Add</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div id="cameraWindow" class="window camera">
+        <div class="header">
+            <h2>Take a Photo</h2>
+            <button onclick="closeCamera()" class="small">X</button>
+        </div>
+        <video id="video" autoplay playsinline style="width:100%; max-height: 60vh; object-fit: cover;"></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <div class="footer">
+            <button id="captureBtn">Capture & Save</button>
+        </div>
+    </div>
+
+    <div class="header-panel">
+        <img src="" class="profile-display" id="profileDisplay"></img>
+        <div>
+            <div class="name-display" id="nameDisplay">Player</div>
+            <div class="score-display" id="scoreDisplay">Perks: 0</div>
+        </div>
+    </div>
+    <div id="gameArea">
+
+        <div class="perks-container" id="perkContainer">
+        </div>
+
+        <div id="timelineContainer">
+        </div>
+    </div>
+
+    <div id="statusMessage">
+        <h4></h4>
+        <div class="gradient"></div>
+    </div>
+
+    <div id="thiefAlert" class="thief-alert">
+        ⚠️ Thief! ⚠️
+    </div>
+    <input type="file" id="fallbackFileInput" accept="image/*" style="display:none;">
+
+
+    <script>
+        let socket = null;
+        let conn = null;
+        let storedName = localStorage.getItem("game_pName") || "";
+        let storedCode = localStorage.getItem("game_roomCode") || "";
+        let controllerId = localStorage.getItem("game_controllerId");
+        let isReconnecting = false, reconnectTimer = null, reconnectDelay = 1000;
+
+        if (!controllerId) {
+            controllerId = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+            localStorage.setItem("game_controllerId", controllerId);
+        }
+
+        function getSocketUrl() {
+            return window.getGuessTheYearSocketUrl(storedCode);
+        }
+
+        class ControllerConnection {
+            constructor() {
+                this.peer = controllerId;
+                this.open = false;
+                this.handlers = { open: [], data: [], close: [], error: [] };
+            }
+            on(event, handler) {
+                (this.handlers[event] ||= []).push(handler);
+                return this;
+            }
+            _emit(event, value) {
+                (this.handlers[event] || []).slice().forEach(fn => {
+                    try { fn(value); } catch (err) { console.error(`Connection ${event} handler failed`, err); }
+                });
+            }
+            send(payload) {
+                if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+                socket.send(JSON.stringify({ action: "TO_HOST", payload }));
+                return true;
+            }
+            close() {
+                this.open = false;
+                try { socket?.close(); } catch (_) { }
+            }
+        }
+
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlCode = urlParams.get('roomCode');
+
+            if (urlCode) {
+                storedCode = urlCode;
+                localStorage.setItem("game_roomCode", storedCode);
+            }
+
+            if (storedCode) {
+                document.getElementById('roomCode').value = storedCode;
+                startGame();
+            }
+        });
+
+        function startGame() {
+            const code = document.getElementById('roomCode').value.trim();
+            if (!code) return;
+
+            localStorage.setItem("game_roomCode", code);
+            storedCode = code;
+            document.getElementById('connectInputs').style.display = 'none';
+            document.getElementById('statusMessage').classList.add("open");
+            updateStatus(storedName ? `Connecting as ${storedName}...` : "Connecting...");
+            connectSocket();
+        }
+
+        function connectSocket() {
+            if (!storedCode) return;
+            if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+
+            try {
+                socket = new WebSocket(getSocketUrl());
+            } catch (err) {
+                console.error("WebSocket creation failed", err);
+                handleDisconnect();
+                return;
+            }
+
+            if (!conn) { conn = new ControllerConnection(); setupConnection(); }
+
+            socket.addEventListener('open', () => {
+                reconnectDelay = 1000;
+                socket.send(JSON.stringify({
+                    action: "HELLO",
+                    role: "phone",
+                    roomCode: String(storedCode),
+                    clientId: controllerId,
+                }));
+            });
+
+            socket.addEventListener('message', (event) => {
+                let message;
+                try { message = JSON.parse(event.data); } catch (_) { return; }
+
+                if (message.type === "PHONE_READY") {
+                    if (!conn) conn = new ControllerConnection();
+                    conn.open = true;
+                    stopReconnectLoop();
+                    conn._emit('open');
+                    return;
+                }
+
+                if (message.type === "SERVER_MESSAGE") {
+                    if (!conn) conn = new ControllerConnection();
+                    conn.open = true;
+                    conn._emit('data', message.payload);
+                    return;
+                }
+
+                if (message.type === "HOST_UNAVAILABLE") {
+                    if (conn) conn.open = false;
+                    handleDisconnect();
+                    return;
+                }
+
+                if (message.type === "HOST_AVAILABLE") {
+                    if (socket.readyState === WebSocket.OPEN) {
+                        if (!conn) conn = new ControllerConnection();
+                        conn.open = true;
+                        conn._emit('open');
+                    }
+                    return;
+                }
+
+                if (message.type === "SERVER_ERROR") {
+                    console.error("Realtime server error:", message.message);
+                }
+            });
+
+            socket.addEventListener('close', () => {
+                if (conn) {
+                    conn.open = false;
+                    conn._emit('close');
+                }
+                handleDisconnect();
+            });
+
+            socket.addEventListener('error', (err) => {
+                console.error("Realtime WebSocket error", err);
+                if (conn) conn._emit('error', err);
+            });
+        }
+
+        function setupConnection() {
+            if (!conn) conn = new ControllerConnection();
+            conn.on('open', () => {
+                stopReconnectLoop();
+                console.log("Connected to realtime server");
+                if (storedName) {
+                    conn.send({ type: 'LOGIN', name: storedName });
+                } else {
+                    updateStatus("Fetching players...");
+                    conn.send({ type: 'REQUEST_PLAYER_LIST' });
+                }
+            });
+            conn.on('data', handleServerData);
+            conn.on('close', handleDisconnect);
+        }
+
+        function handleServerData(data) {
+            if (data.type === 'GAME_DATA' || data.type === 'WAIT') {
+                document.querySelector('.continueBtn').style.transform = 'scale(0)';
+            }
+
+            if (data.type === 'SHOW_CONTINUE') {
+                document.querySelector('.continueBtn').style.transform = 'scale(1)';
+            }
+            else if (data.type === 'PLAYER_LIST') {
+                renderPlayerList(data.list, data.gameInProgress);
+                if (!storedName) updateStatus("");
+            }
+            else if (data.type === 'GAME_DATA') {
+                renderGame(data);
+                document.getElementById('thiefAlert').classList.remove('show');
+                document.getElementById('loginArea').style.display = 'none';
+            }
+            else if (data.type === 'WAIT') {
+                if (data.message === "No player with this name.") {
+                    localStorage.removeItem("game_pName");
+                    storedName = "";
+                    conn?.send({ type: 'REQUEST_PLAYER_LIST' });
+                    return;
+                }
+
+                if (data.playerData) {
+                    document.getElementById('profileDisplay').src = data.playerData.img;
+                    document.getElementById('nameDisplay').innerText = data.playerData.name;
+                    document.getElementById('scoreDisplay').innerText = `Perks: ${data.playerData.perks}`;
+                    document.querySelector('.header-panel').style.opacity = '1';
+                    document.querySelector('.unConnectBtn').style.transform = 'scale(1)';
+                    document.querySelector('.pauseBtn').style.transform = 'scale(1)';
+                }
+
+                document.getElementById('loginArea').style.display = 'none';
+                document.getElementById('gameArea').style.display = 'none';
+                updateStatus(data.message, data.color);
+            }
+            else if (data.type === 'THIEF_ALERT') {
+                const alertBox = document.getElementById('thiefAlert');
+                alertBox.classList.add('show');
+                setTimeout(() => alertBox.classList.remove('show'), 3000);
+            }
+        }
+
+        function connectToHost() {
+            connectSocket();
+        }
+        function renderPlayerList(list, gameInProgress) {
+            const listArea = document.getElementById('playerList');
+            const connectInputs = document.getElementById('connectInputs');
+            const listContainer = document.getElementById('playerListArea');
+
+
+            // Ha be vagyunk jelentkezve (loginArea rejtett), nem nyúlunk a listához
+            if (document.getElementById('loginArea').style.display === 'none') return;
+
+            connectInputs.style.display = 'none';
+            listContainer.style.display = 'block';
+            listContainer.style.opacity = '1'; // Reset opacity ha előzőleg kattintottunk
+
+            listArea.innerHTML = '';
+
+            if (list.length === 0) {
+                listArea.innerHTML = '<p>No players found in lobby.</p>';
+                return;
+            }
+
+            const createdPlayers = JSON.parse(localStorage.getItem("created_players") || "[]");
+
+            list.forEach(p => {
+                console.log("MOST")
+                const btn = document.createElement('div');
+                btn.className = `player-select-btn  ${p.taken ? 'taken' : ''}`;
+                btn.innerHTML = `
+                    <img src="${p.img}" alt="">
+                    <span>${p.name}</span>
+                `;
+
+                if (createdPlayers.includes(p.name)) {
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'delete-player-btn remove-btn small';
+                    delBtn.innerHTML = '✕';
+                    delBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        if (confirm(`Remove ${p.name}?`)) {
+                            conn.send({ type: 'DELETE_PLAYER', name: p.name });
+                            const newCreatedList = createdPlayers.filter(n => n !== p.name);
+                            localStorage.setItem("created_players", JSON.stringify(newCreatedList));
+                            location.reload();
+                        }
+                    };
+                    btn.appendChild(delBtn);
+                }
+
+                if (!p.taken) {
+                    btn.onclick = () => {
+                        storedName = p.name;
+                        localStorage.setItem("game_pName", storedName);
+                        conn.send({ type: 'LOGIN', name: storedName });
+
+                        listContainer.style.opacity = '0.5';
+                        updateStatus(`Joining as ${p.name}...`);
+                    };
+                }
+
+                listArea.appendChild(btn);
+            });
+        }
+
+        function unConnect() {
+            localStorage.removeItem("game_pName");
+            if (conn) conn.close();
+            window.location.reload();
+        }
+
+        function leaveRoom() {
+            localStorage.removeItem("game_roomCode");
+            storedCode = "";
+            stopReconnectLoop();
+            try { socket?.close(); } catch (_) { }
+            socket = null;
+            conn = null;
+
+            document.getElementById('playerListArea').style.display = 'none';
+            document.getElementById('connectInputs').style.display = 'block';
+            document.getElementById('roomCode').value = "";
+            updateStatus("");
+        }
+
+        function handleDisconnect() {
+            if (!storedCode) {
+                stopReconnectLoop();
+                document.getElementById('connectInputs').style.display = 'block';
+                return;
+            }
+            if (isReconnecting) return;
+
+            isReconnecting = true;
+            updateStatus("Connecting...");
+            document.getElementById('gameArea').style.display = 'none';
+
+            const schedule = () => {
+                if (!isReconnecting || !storedCode) return;
+                clearTimeout(reconnectTimer);
+                reconnectTimer = setTimeout(() => {
+                    reconnectTimer = null;
+                    if (!isReconnecting || !storedCode) return;
+                    connectSocket();
+                    reconnectDelay = Math.min(Math.round(reconnectDelay * 1.7), 8000);
+                    schedule();
+                }, reconnectDelay);
+            };
+            schedule();
+        }
+
+        function stopReconnectLoop() {
+            isReconnecting = false;
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+            reconnectDelay = 1000;
+        }
+
+        function updateStatus(msg, color = "gray") {
+            const el = document.getElementById('statusMessage');
+            el.querySelector(".gradient").style.backgroundColor = color;
+            if (msg) {
+                el.classList.add("open");
+                el.querySelector("h4").innerText = msg;
+            } else {
+                el.classList.remove("open");
+            }
+        }
+
+        function renderGame(data) {
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('scoreDisplay').innerText = `Perks: ${data.perkData.points}`;
+            document.getElementById('profileDisplay').src = `${data.playerData.img}`;
+            document.getElementById('nameDisplay').innerText = `${data.playerData.name}`;
+            document.querySelector(".bg").style.backgroundImage = "url(" + data.currentSong + ")";
+
+            document.querySelector('.header-panel').style.opacity = '1';
+
+            const perkDiv = document.getElementById('perkContainer');
+            perkDiv.innerHTML = '';
+            data.perkData.options.forEach(perk => {
+                const btn = document.createElement('button');
+                const canAfford = data.perkData.points >= perk.cost;
+                btn.className = `perkbtn ${canAfford ? '' : 'disabled'}`;
+                let iconChar = '★';
+                if (perk.label.includes('Memorizer')) iconChar = '💡';
+                if (perk.label.includes('Revealer')) iconChar = '👁️';
+                if (perk.label.includes('Skipper')) iconChar = '⏭️';
+                if (perk.label.includes('Thief')) iconChar = '🥷';
+
+                btn.innerHTML = `<div class="perk-icon">${iconChar}</div><div">${perk.label}</div><div class="perk-cost">${perk.cost}<span><img src="../media/perk.svg" alt=""></span></div>`;
+                if (canAfford) {
+                    btn.onclick = () => { conn.send({ type: 'USE_PERK', id: perk.id }); btn.style.opacity = "0.5"; };
+                }
+                perkDiv.appendChild(btn);
+            });
+
+            const tlDiv = document.getElementById('timelineContainer');
+            tlDiv.innerHTML = '';
+            data.timelineData.forEach((item, index) => {
+                if (item.type === 'card') {
+                    const card = document.createElement('div');
+                    card.className = 'timeline-card';
+                    card.innerHTML = `${item.year}`;
+                    tlDiv.appendChild(card);
+                } else {
+                    const gap = document.createElement('div');
+                    gap.className = 'timeline-gap';
+                    gap.innerText = "+";
+                    gap.onclick = () => {
+                        document.getElementById('gameArea').style.display = 'none';
+                        updateStatus("Submiting answer...");
+                        conn.send({ type: 'ANSWER', answer: item.index });
+                    };
+                    tlDiv.appendChild(gap);
+                }
+            });
+            document.getElementById('statusMessage').classList.remove("open");
+        }
+
+        // --- Add Player & Camera Logic ---
+        const animmals = ["Lion Leo", "Cat Chloe", "Tiger Toby", "Dog David", "Parrot Polly", "Crab Carl", "Clownfish Coco", "Capybara Charlie", "Owl Oliver", "Lemur Luna", "Zebra Zane", "Gnu Greg", "Sloth Sam", "Shark Sarah", "Penguin Penny", "Platypus Peter", "Axolotl Alex", "Fox Felix", "Tapir Tommy", "Rhino Ricky", "Whale Walter", "Wolf Wesley", "Hedgehog Henry"];
+        const allatnevek = ["Oroszlán Olivér", "Macska Mici", "Tigris Tibor", "Kutya Károly", "Papagáj Panka", "Rák Roland", "Bohóchal Bence", "Kapibara Kristóf", "Bagoly Bálint", "Maki Maja", "Zebra Zénó", "Gnú Gergő", "Lajhár László", "Cápa Cecil", "Pingvin Petra", "Kacsacsőrű Kázmér", "Axolotl Álmos", "Róka Róbert", "Tapír Tamás", "Orrszarvú Ottó", "Bálna Balázs", "Farkas Feri", "Sün Soma"];
+        const lang = "en"; // Default to English for client or detect if needed
+
+        function showAddPlayer() {
+            document.getElementById('playerListArea').style.display = 'none';
+            const win = document.getElementById('addPlayerArea');
+            win.style.display = 'block';
+            win.style.opacity = '1';
+            win.style.transform = 'scale(1)';
+            win.style.pointerEvents = 'auto';
+            initAvatars();
+        }
+
+        function hideAddPlayer() {
+            document.getElementById('addPlayerArea').style.display = 'none';
+            document.getElementById('playerListArea').style.display = 'block';
+        }
+
+        function initAvatars() {
+            const avatarCont = document.querySelector("#addPlayerArea .images");
+            if (avatarCont.children.length > 0) return;
+
+            const playerNameInput = document.getElementById("newPlayerName");
+            avatarCont.addEventListener("click", (e) => {
+                const checked = avatarCont.querySelector("input:checked");
+                if (checked) {
+                    playerNameInput.value = checked.parentElement.alt || "Anonymous";
+                    playerNameInput.focus();
+                }
+            });
+
+            for (let i = 1; i < 24; i++) {
+                const element = document.createElement("label");
+                element.alt = lang == "hu" ? `${allatnevek[i - 1]}` : `${animmals[i - 1]}`;
+                element.innerHTML = `
+                    <input type="radio" name="image-select" value="../media/profile/an${i}.png">
+                    <img src="../media/profile/an${i}.png" alt="${animmals[i - 1]}">
+                `;
+                avatarCont.appendChild(element);
+            }
+            if (avatarCont.querySelector("input")) avatarCont.querySelector("input").checked = true;
+
+            // Camera Option
+            const cameraAvatar = document.createElement("label");
+            cameraAvatar.innerHTML = `
+                <input class="cam" type="radio" name="image-select" value="../media/profile/cam.svg">
+                <img class="camImg" src="../media/profile/cam.svg" alt="Camera">
+                
+            `;
+            cameraAvatar.addEventListener("click", (e) => {
+                if (e.target.tagName === 'INPUT') return;
+                openCamera();
+            });
+            avatarCont.appendChild(cameraAvatar);
+        }
+
+        // Camera Functions
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('captureBtn');
+        const fallbackFileInput = document.getElementById('fallbackFileInput');
+        let stream = null;
+
+        async function openCamera() {
+            document.getElementById('cameraWindow').classList.add('show');
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                video.srcObject = stream;
+            } catch (err) {
+                closeCamera();
+                fallbackFileInput.click();
+            }
+        }
+
+        function closeCamera() {
+            document.getElementById('cameraWindow').classList.remove('show');
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+        }
+
+        captureBtn.addEventListener("click", () => {
+            const context = canvas.getContext("2d");
+            const videoWidth = video.videoWidth;
+            const videoHeight = video.videoHeight;
+            const sideLength = Math.min(videoWidth, videoHeight);
+            const startX = (videoWidth - sideLength) / 2;
+            const startY = (videoHeight - sideLength) / 2;
+            const outputSize = 300;
+            canvas.width = outputSize;
+            canvas.height = outputSize;
+
+            context.drawImage(video, startX, startY, sideLength, sideLength, 0, 0, outputSize, outputSize);
+            const imageData = canvas.toDataURL("image/jpeg", 0.5);
+
+            const avatarCont = document.querySelector("#addPlayerArea .images");
+            const camInput = avatarCont.querySelector(".cam");
+            const camImg = avatarCont.querySelector(".camImg");
+
+            if (camInput) camInput.value = imageData;
+            if (camImg) camImg.src = imageData;
+
+            // Select the camera input
+            if (camInput) camInput.checked = true;
+
+            closeCamera();
+        });
+
+        fallbackFileInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const context = canvas.getContext("2d");
+                    const sideLength = Math.min(img.width, img.height);
+                    const startX = (img.width - sideLength) / 2;
+                    const startY = (img.height - sideLength) / 2;
+                    const outputSize = 300;
+                    canvas.width = outputSize;
+                    canvas.height = outputSize;
+
+                    context.drawImage(img, startX, startY, sideLength, sideLength, 0, 0, outputSize, outputSize);
+                    const imageData = canvas.toDataURL("image/jpeg", 0.5);
+
+                    const avatarCont = document.querySelector("#addPlayerArea .images");
+                    const camInput = avatarCont.querySelector(".cam");
+                    const camImg = avatarCont.querySelector(".camImg");
+
+                    if (camInput) {
+                        camInput.value = imageData;
+                        camInput.dataset.base64 = imageData;
+                        camInput.checked = true;
+                    }
+                    if (camImg) camImg.src = imageData;
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+            e.target.value = "";
+        });
+
+        // Save New Player
+        document.getElementById("saveNewPlayerBtn").addEventListener("click", () => {
+            const nameInput = document.getElementById("newPlayerName");
+            const avatarCont = document.querySelector("#addPlayerArea .images");
+            const checkbox = avatarCont.querySelector("input:checked");
+
+            if (!checkbox) return;
+
+            if (nameInput.value.length < 1) {
+                nameInput.value = checkbox.parentElement.alt || "Player";
+            }
+
+            const img = checkbox.dataset.base64 || checkbox.value;
+            const name = nameInput.value.charAt(0).toUpperCase() + nameInput.value.slice(1);
+
+            const createdPlayers = JSON.parse(localStorage.getItem("created_players") || "[]");
+            if (!createdPlayers.includes(name)) {
+                createdPlayers.push(name);
+                localStorage.setItem("created_players", JSON.stringify(createdPlayers));
+            }
+
+            conn.send({ type: 'ADD_PLAYER', name: name, img: img });
+            hideAddPlayer();
+            updateStatus("Adding player...");
+
+            // Biztonsági frissítés, ha nem jönne válasz
+            setTimeout(() => {
+                if (document.getElementById('statusMessage').classList.contains("open")) {
+                    conn.send({ type: 'REQUEST_PLAYER_LIST' });
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>
