@@ -1,5 +1,7 @@
 let selectedSongs = [];
 let availableSongs = [];
+let nextPlayerTimeout;
+let sidePanelTimeout;
 let currentYear;
 let currentMusic;
 let song;
@@ -19,7 +21,6 @@ function random(length) {
 const hueBG = document.querySelector(".bg");
 const musicDisk = document.querySelector(".musicDisk");
 const musicTitle = document.querySelector(".musicTitle");
-const playBtn = document.querySelector(".musicSection .playBtn");
 const timerElement = document.getElementById("timerContainer");
 let countdown;
 let isPlaying = false;
@@ -46,67 +47,13 @@ song.onerror = () => {
 
     if (isWinner) song = new Audio("media/bgmusic.mp3");
     song.loop = true;
-    //musicDisk.style.animationPlayState = "paused";
 
     musicDisk.style.backgroundImage = "url(" + music.albumArt + ")";
     hueBG.style.backgroundImage = "url(" + music.albumArt + ")";
     musicTitle.innerHTML = `<h1>${music.name}</h1><br><h2>${music.artist}<h2>`;
+    PlaySong(song);
 
-    /* if (!localStorage.getItem("autoplayBlocked")) */ PlaySong(song);
-
-    musicSection.addEventListener("click", () => {
-        if (!isPlaying) {
-            //musicDisk.classList.add("spin");
-            musicDisk.style.animationPlayState = "running";
-            playBtn.src = "../media/pause.svg";
-            song.play();
-            playBtn.classList.remove("show");
-            isPlaying = true;
-        } else {
-            //musicDisk.classList.remove("spin");
-            musicDisk.style.animationPlayState = "paused";
-            playBtn.src = "../media/play.svg";
-            playBtn.classList.add("show");
-            song.pause();
-            isPlaying = false;
-        }
-    });
     listCards();
-    const autoPlayFail = document.querySelector(".autoPlayFail");
-    autoPlayFail.addEventListener("click", () => {
-        autoPlayFail.style.transform = " translatex(-50%) scale(0)";
-    });
-    setTimeout(() => {
-        if (!(song.currentTime > 0 && !song.paused && !song.ended && song.readyState > 2)) {
-            /* musicDisk.classList.remove("spin"); */
-            musicDisk.style.animationPlayState = "paused";
-            playBtn.src = "../media/play.svg";
-            if (!localStorage.getItem("autoplayBlocked")) autoPlayFail.style.transform = "translatex(-50%) scale(1)";
-            setTimeout(() => {
-                autoPlayFail.style.transform = " translatex(-50%) scale(0)";
-            }, 10000);
-            localStorage.setItem("autoplayBlocked", true);
-            isPlaying = false;
-            //checkback
-            let checks = 0;
-            const interval = setInterval(() => {
-                if (song.currentTime > 0 && !song.paused) {
-                    musicDisk.style.animationPlayState = "running";
-                    playBtn.src = "../media/pause.svg";
-                } else {
-                    musicDisk.style.animationPlayState = "paused";
-                    playBtn.src = "../media/play.svg";
-                }
-                checks++;
-                if (checks > 3) {
-                    clearInterval(interval);
-                }
-            }, 3000);
-        } else {
-            playBtn.classList.remove("show");
-            localStorage.removeItem("autoplayBlocked");
-        }
-    }, 4000);
 
     HideLoader();
 }
@@ -121,14 +68,12 @@ const getColor = (timeLeft, totalTime) => {
     return `rgb(${r},${g},0)`; // green → red
 };
 
-let totalTime = 31;
+let totalTime = 30;
 let timeLeft = totalTime;
 function PlaySong(song) {
     isPlaying = true;
     song.volume = 0;
     song.play();
-    musicDisk.style.animationPlayState = "running";
-    playBtn.src = "../media/pause.svg";
     const currentPlayerObj = players[currentPlayer];
     const fadeAudio = setInterval(() => {
         if (song.currentTime < 8) {
@@ -143,7 +88,7 @@ function PlaySong(song) {
         timerElement.classList.add("show");
         if (!isWinner)
             countdown = setInterval(() => {
-                if (isPlaying &&!song.paused && song.currentTime > 0 && song.readyState >= 2) {
+                if (isPlaying && song.currentTime > 0 ) {
                     timeLeft--;
                     const offset = fullDash * (1 - timeLeft / 30);
                     progressCircle.style.strokeDashoffset = offset;
@@ -169,73 +114,33 @@ function PlaySong(song) {
                 }
             }, 1000);
     }
+    //IF FAIL
+    const autoPlayFail = document.querySelector(".autoPlayFail");
+    setTimeout(() => {
+        if (!(song.currentTime > 0 && !song.paused && !song.ended && song.readyState > 2)) {
+            autoPlayFail.style.transform = "translatex(-50%) scale(1)";
+            openWindow(".pauseMenu");
+        pauseBtn.innerHTML = `<img src="../media/continue.svg" alt="">${lang == "hu" ? "Folytat" : "Resume"}`;
+            setTimeout(() => {
+                autoPlayFail.style.transform = " translatex(-50%) scale(0)";
+            }, 10000);
+            isPlaying = false;
+        } 
+    }, 4000);
 }
 async function displayMusic(music) {
     song = new Audio(music.previewUrl);
     if (isWinner) song = new Audio("media/bgmusic.mp3");
     song.loop = true;
-    //musicDisk.style.animationPlayState = "paused";
 
     musicDisk.style.backgroundImage = "url(" + music.albumArt + ")";
     hueBG.style.backgroundImage = "url(" + music.albumArt + ")";
     musicTitle.innerHTML = `<h1>${music.name}</h1><br><h2>${music.artist}<h2>`;
 
-    /* if (!localStorage.getItem("autoplayBlocked")) */ PlaySong(song);
+    PlaySong(song);
 
-    musicSection.addEventListener("click", () => {
-        if (!isPlaying) {
-            //musicDisk.classList.add("spin");
-            musicDisk.style.animationPlayState = "running";
-            playBtn.src = "../media/pause.svg";
-            song.play();
-            playBtn.classList.remove("show");
-            isPlaying = true;
-        } else {
-            //musicDisk.classList.remove("spin");
-            musicDisk.style.animationPlayState = "paused";
-            playBtn.src = "../media/play.svg";
-            playBtn.classList.add("show");
-            song.pause();
-            isPlaying = false;
-        }
-    });
     listCards();
-    const autoPlayFail = document.querySelector(".autoPlayFail");
-    autoPlayFail.addEventListener("click", () => {
-        autoPlayFail.style.transform = " translatex(-50%) scale(0)";
-    });
-    setTimeout(() => {
-        if (!(song.currentTime > 0 && !song.paused && !song.ended && song.readyState > 2)) {
-            /* musicDisk.classList.remove("spin"); */
-            musicDisk.style.animationPlayState = "paused";
-            playBtn.src = "../media/play.svg";
-            if (!localStorage.getItem("autoplayBlocked")) autoPlayFail.style.transform = "translatex(-50%) scale(1)";
-            setTimeout(() => {
-                autoPlayFail.style.transform = " translatex(-50%) scale(0)";
-            }, 10000);
-            localStorage.setItem("autoplayBlocked", true);
-            isPlaying = false;
-            //checkback
-            let checks = 0;
-            const interval = setInterval(() => {
-                if (song.currentTime > 0 && !song.paused) {
-                    musicDisk.style.animationPlayState = "running";
-                    playBtn.src = "../media/pause.svg";
-                } else {
-                    musicDisk.style.animationPlayState = "paused";
-                    playBtn.src = "../media/play.svg";
-                }
-                checks++;
-                if (checks > 3) {
-                    clearInterval(interval);
-                }
-            }, 3000);
-        } else {
-            playBtn.classList.remove("show");
-            localStorage.removeItem("autoplayBlocked");
-        }
-    }, 4000);
-
+    
     HideLoader();
 }
 async function loadImage(imageUrl) {
@@ -322,10 +227,12 @@ function NextPlayer() {
     startNextRound();
 }
 function startNextRound() {
+    clearTimeout(nextPlayerTimeout);
+    clearTimeout(sidePanelTimeout);
     isTransitioning = false;
-    isDoubt = false; // Reseteljük a doubt állapotot
-    perkRound = false; // Reseteljük a perk kört
-    timeLeft = totalTime; // Visszaállítjuk az időzítőt
+    isDoubt = false; 
+    perkRound = false;
+    timeLeft = totalTime; 
     isPlayerScored = false; 
 
     // 1. Megállítjuk az előző zenét
@@ -334,15 +241,16 @@ function startNextRound() {
         song.currentTime = 0; 
     }
 
-    // 2. Felület (UI) alapállapotba állítása
+    // 2. UI alapállapotba állítása
     document.querySelector(".flexer").classList.remove("hide");
     document.querySelector(".perksPanel").style.transform = "scale(1)";
+    document.querySelector(".sidePanel .active").scrollIntoView();
     
     musicSection.classList.remove("show");
     musicSection.querySelector(".blur").classList.remove("show");
     musicTitle.classList.remove("show");
     
-    feedback.style.transform = ""; 
+    feedback.style.transform = "translate(0px, 10rem)"; 
     fbProgress.classList.remove("anim");
     
     doubtBtn.classList.remove("active");
@@ -357,22 +265,22 @@ function startNextRound() {
     
     currentCard.classList.remove("good", "wrong", "perk", "animateCard");
     currentCardText.classList.remove("animateText");
-    currentCard.style.display = "block"; // Ha lejárt az idő, ez none-ra volt állítva
+    currentCard.style.display = "flex"; 
 
     // 4. Állapotok és játékosadatok frissítése a Hoston
     CheckProgress();
     listPlayers();
     updatePerkPanel();
     
-    // 5. Következő dal betöltése (ez újra legenerálja a kártyákat a listCards() segítségével)
+    // 5. Következő dal betöltése kaartyakkal
     playRandomSong();
     resetCurrentCardPos();
 
-    // 6. KOMMUNIKÁCIÓ A KLIENSEKKEL (AZONNALI FRISSÍTÉS!)
+    // 6. KOMMUNIKÁCIÓ A KLIENSEKKEL
     players.forEach(p => {
         if (p.connection && p.connection.open) {
             // A sendOptionsToPhone automatikusan eldönti:
-            // - Ha ő a soron lévő (currentPlayer), elküldi neki az új kártyákat (GAME_DATA)
+            // - Ha ő a soron lévő (currentPlayer), elküldi neki az új kártyákat 
             // - Ha más jön, átrakja őt a várakozó (WAIT) képernyőre
             sendOptionsToPhone(p);
         }
@@ -547,8 +455,6 @@ function listCards() {
         currentCard.style.top = `${mouseY - currentCard.offsetHeight / 2}px`;
     });
 
-    /* document.querySelector(".sidePanel").style.height = window.innerHeight - 32 + "px";
-    document.querySelector(".sidePanel .players").style.height = window.innerHeight - 120 + "px"; */
 }
 function isPerkRound() {
     return players[currentPlayer].isScoredPrev && players[currentPlayer].availPerks > 0;
@@ -619,21 +525,21 @@ function checkYear(id, cp, isAnswered, answerer) {
     if (isAnswered) doubtBtn.classList.add("active");
     goToSongBtn.forEach((btn) => btn.classList.add("active"));
 
-players.forEach(p => {
+    players.forEach(p => {
         if (p.connection && p.connection.open) {
             p.connection.send({ type: "SHOW_CONTINUE" });
         }
     });
 
     //sidepanel hide
-    setTimeout(() => {
+    clearTimeout(sidePanelTimeout);
+    sidePanelTimeout = setTimeout(() => {
         document.querySelector(".flexer").classList.add("hide");
         document.querySelector(".perksPanel").style.transform = "scale(0)";
     }, 2000);
-
-    setTimeout(() => {
-        
-        if (!isDoubt && !isPaused) NextPlayer();
+    clearTimeout(nextPlayerTimeout);
+    nextPlayerTimeout = setTimeout(() => {
+        if (!isDoubt && !isPaused) NextPlayer(); 
     }, 10000);
 }
 const endBG = document.querySelector(".endbg");
@@ -1015,7 +921,7 @@ window.onload = async function () {
     Log("song loaded");
     Log("cards loaded");
     resetCurrentCardPos();
-    document.querySelector(".sidePanel .active").scrollIntoView();
+    
     console.log(localStorage.getItem("difficulty"));
     HideLoader();
 };

@@ -2,7 +2,11 @@ document.querySelector(".loader").style.background = localStorage.getItem("loade
 document.querySelector(".loader").classList.add("show");
 function HideLoader() {
     document.body.style.display = "flex";
+    try {
     document.querySelector(".loader").removeChild(failBtn);
+    } catch (e) {
+        console.log("no fail button");
+    }
     setTimeout(() => {
         document.querySelector(".loader").classList.remove("show");
         log.innerHTML = "";

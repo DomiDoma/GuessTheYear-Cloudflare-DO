@@ -31,6 +31,16 @@ body {
     inset: 50% 0 0 0;
     background-color: rgba(0, 64, 255, 0.3);
     animation: hue 50s infinite;
+    
+}
+.hueHider{
+    opacity: 1;
+    position: fixed;
+    z-index: -9;
+    inset: 0;
+    background-color: rgb(255, 0, 0);
+    transition: 1s ease;
+    pointer-events: none;
 }
 @keyframes hue {
     from {
@@ -42,6 +52,7 @@ body {
         transform: rotate(360deg);
     }
 }
+
 
 /* Státuszjelző pont */
 .status-dot {
@@ -92,6 +103,7 @@ body {
     -webkit-mask: var(--mask);
     mask: var(--mask);
 }
+
 @keyframes bgRotate {
     0% {
         transform: rotate(0);
