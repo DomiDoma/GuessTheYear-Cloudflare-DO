@@ -64,7 +64,7 @@
                         </button>
                         <button id="gift" class="difficulty-option small gift  hidden" data-value="3"
                             title="Hard mode with free perks.">
-                            Gift Mode
+                            Fun
                         </button>
                     </div>
                     <p></p>
@@ -92,7 +92,7 @@
                 <button class="newGame mainBtn"><img src="../media/new.svg" alt="" />New</button>
 
             </div>
-            <div class="code-window">
+            <div class="code-window glow" onclick="openWindow('.qr')">
             </div>
         </div>
         <div class="lobby glow ">
@@ -151,6 +151,15 @@
 
     </script>
 
+<div class="window qr">
+    <div class="header">
+        <h2>QR Code</h2>
+        <button onclick="closeWindow('.qr')" class="small">X</button>
+    </div>
+    <div class="inner">
+        <img id="qrBig" src="" alt="">
+    </div>
+</div>
 
     <div class="window settings-panel ">
         <div class="header">
@@ -158,7 +167,7 @@
             <button onclick="closeWindow('.settings-panel')" class="small">X</button>
         </div>
         <div class="inner">
-            <button onclick="lessGraphicsMode()" class="lessGraphicsMode">Lower Graphics*</button>
+            <button onclick="lessGraphicsMode()" class="lessGraphicsMode">Change Graphics*</button>
             <p class="gp-hint">*For browsers with no hardver acceleration</p>
             <button onclick="lightMode()" class="lightMode">Light/Dark Mode</button>
             <button id="exportBtn">Export Game Data (JSON)</button>
@@ -190,7 +199,7 @@
                 <li><b>Normal:</b> Countdown timer. Less time to obtain perks. 3 cards at start</li>
                 <li><b>Hard:</b> Countdown timer. 6 cards at start. Point loss when time's up. Costly perk abilities.
                     Less obtainable perks.</li>
-                <li><b>Gift Mode:</b> Hard mode with free perks. <i> Not available until certain game progress.</i></li>
+                <li><b>Fun Mode:</b> Hard mode with free perks. <i> Not available until certain game progress.</i></li>
             </ul>
 
             <br>

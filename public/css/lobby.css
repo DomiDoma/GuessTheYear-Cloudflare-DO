@@ -126,8 +126,8 @@
     min-width: 25rem;
     display: flex;
     flex-direction: column;
-    justify-content: end; /* 
-    animation: lobby 1.8s cubic-bezier(0.1, 0.87, 0.14, 0.99) forwards; */
+    justify-content: end;
+    animation: lobby 1.8s cubic-bezier(0.1, 0.87, 0.14, 0.99) forwards;
 }
 .lobby button {
     margin: 0;
@@ -212,7 +212,6 @@
     display: flex;
     flex-wrap: wrap;
     max-height: 40vh;
-    max-width: 30rem;
     overflow: auto;
     padding: 1rem;
     margin: 0 -1rem 0 -1rem;
@@ -337,8 +336,9 @@ input {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-around;
 }
+
 .gameButtons {
     display: flex;
     flex-direction: row-reverse;
@@ -454,39 +454,33 @@ input {
     transition: 0.2s ease;
 }
 
-#qrKep:hover {
-    height: 30vh;
-    width: auto;
-}
+
 
 .code-window {
-    position: absolute;
-    bottom: 1rem;
-    transform: translateY(200%);
     animation: codewin 0.5s 2s ease forwards;
+    border-radius: 2rem;
+padding: 1rem;
+backdrop-filter: blur(.5rem);
+opacity: 0;
 }
-.code-window:before {
-    content: "Cursor Enlarges QR Code";
-    position: absolute;
-    top: -2rem;
-    left: 0;
-    opacity: 0;
-    animation: enlarge 5s 2s ease 2s 2 forwards;
+.code-window:after{
+    content:'Click to enlarge QR code';
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    width:max-content;
+    top: -1rem;
+    opacity:0;
+    transition: 0.2s ease;
 }
-@keyframes enlarge {
-    0% {
-        transform: translateY(200%);
-        opacity: 0;
-    }
-    50% {
-        transform: translateY(0);
-        opacity: 1;
-    }
-    100% {
-        transform: translateY(-100%);
-        opacity: 0;
-    }
+.code-window:hover:after{
+    top:-2rem;
+    opacity:0.5;
 }
+#qrBig{
+    height:70vh;
+}
+
 @keyframes codewin {
     from {
         transform: translateY(200%);
@@ -501,8 +495,10 @@ input {
     margin: 0;
     padding: 0.7rem;
     position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
+    top: 1rem;
+right: 1rem;
+height: 2rem;
+font-size: large;
 }
 .code-window p {
     font-size: smaller;
@@ -515,6 +511,7 @@ input {
 .code-window a {
     text-decoration: underline;
     cursor: pointer;
+    color: rgba(255, 255, 255, 0.51);
 }
 .wrapper {
     display: flex;

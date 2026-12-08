@@ -205,9 +205,9 @@ function connectHostSocket() {
         const codeDisplay = document.querySelector(".code-window");
         if (codeDisplay) {
             const clientUrl = `${location.origin}/client.html?roomCode=${encodeURIComponent(lobbyCode)}`;
-            codeDisplay.innerHTML = `<div class="flex"><img onclick='this.classList.toggle("zoomed")' id="qrKep" src="" alt="QR code loading..."><div>
+            codeDisplay.innerHTML = `<div class="flex"><img onclick="openWindow('.qr')" id="qrKep" src="" alt="QR code loading..."><div>
             <h1 class="hostcode">${lobbyCode}</h1>
-            <button onclick='generateNewCode()' class="refresh-code small">↻</button>
+            <button onclick='generateNewCode()' class="refresh-code">↻</button>
             <p><b>Connect from device:</b><br><a href="${clientUrl}" target="_blank" rel="noopener">${location.host}</a></p></div>
             `;
             GenQR();
@@ -408,7 +408,11 @@ function GenQR() {
     const teljesUrl = `${location.origin}/client.html?roomCode=${randomKod}`;
     const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(teljesUrl)}`;
     const qrImg = document.getElementById("qrKep");
-    if (qrImg) qrImg.src = qrApiUrl;
+    if (qrImg) 
+    {
+        qrImg.src = qrApiUrl;
+        document.getElementById("qrBig").src = qrApiUrl;
+    }
 }
 
 function setupHostConnection(conn, player) {

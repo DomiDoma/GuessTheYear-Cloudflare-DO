@@ -5,6 +5,8 @@ let sidePanelTimeout;
 let currentYear;
 let currentMusic;
 let song;
+const menuSong = new Audio("media/bgmusic.mp3");
+menuSong.loop = true;
 let isWinner = false;
 let perkRound = false;
 let VOLUME = localStorage.getItem("volume") || 0.5;
@@ -26,12 +28,12 @@ let countdown;
 let isPlaying = false;
 async function displayMusic(music) {
     song = new Audio(music.previewUrl);
-    
-song.onerror = () => {
+
+    song.onerror = () => {
         console.warn("Hibás zenei link...");
-        
+
         let deadLinks = JSON.parse(localStorage.getItem("deadLinks")) || [];
-        
+
         if (!deadLinks.some(d => d.url === music.previewUrl)) {
             deadLinks.push({
                 artist: music.artist,
@@ -47,7 +49,6 @@ song.onerror = () => {
 
     if (isWinner) song = new Audio("media/bgmusic.mp3");
     song.loop = true;
-
     musicDisk.style.backgroundImage = "url(" + music.albumArt + ")";
     hueBG.style.backgroundImage = "url(" + music.albumArt + ")";
     musicTitle.innerHTML = `<h1>${music.name}</h1><br><h2>${music.artist}<h2>`;
@@ -88,7 +89,7 @@ function PlaySong(song) {
         timerElement.classList.add("show");
         if (!isWinner)
             countdown = setInterval(() => {
-                if (isPlaying && song.currentTime > 0 ) {
+                if (isPlaying && song.currentTime > 0) {
                     timeLeft--;
                     const offset = fullDash * (1 - timeLeft / 30);
                     progressCircle.style.strokeDashoffset = offset;
@@ -117,16 +118,14 @@ function PlaySong(song) {
     //IF FAIL
     const autoPlayFail = document.querySelector(".autoPlayFail");
     setTimeout(() => {
-        if (!(song.currentTime > 0 && !song.paused && !song.ended && song.readyState > 2)) {
+        if (!song.currentTime > 0) {
             autoPlayFail.style.transform = "translatex(-50%) scale(1)";
-            openWindow(".pauseMenu");
-        pauseBtn.innerHTML = `<img src="../media/continue.svg" alt="">${lang == "hu" ? "Folytat" : "Resume"}`;
             setTimeout(() => {
                 autoPlayFail.style.transform = " translatex(-50%) scale(0)";
             }, 10000);
-            isPlaying = false;
-        } 
-    }, 4000);
+            //isPlaying = false;
+        }
+    }, 10000);
 }
 async function displayMusic(music) {
     song = new Audio(music.previewUrl);
@@ -140,7 +139,7 @@ async function displayMusic(music) {
     PlaySong(song);
 
     listCards();
-    
+
     HideLoader();
 }
 async function loadImage(imageUrl) {
@@ -230,29 +229,29 @@ function startNextRound() {
     clearTimeout(nextPlayerTimeout);
     clearTimeout(sidePanelTimeout);
     isTransitioning = false;
-    isDoubt = false; 
+    isDoubt = false;
     perkRound = false;
-    timeLeft = totalTime; 
-    isPlayerScored = false; 
+    timeLeft = totalTime;
+    isPlayerScored = false;
 
     // 1. Megállítjuk az előző zenét
     if (song) {
         song.pause();
-        song.currentTime = 0; 
+        song.currentTime = 0;
     }
 
     // 2. UI alapállapotba állítása
     document.querySelector(".flexer").classList.remove("hide");
     document.querySelector(".perksPanel").style.transform = "scale(1)";
     document.querySelector(".sidePanel .active").scrollIntoView();
-    
+
     musicSection.classList.remove("show");
     musicSection.querySelector(".blur").classList.remove("show");
     musicTitle.classList.remove("show");
-    
-    feedback.style.transform = "translate(0px, 10rem)"; 
+
+    feedback.style.transform = "translate(0px, 10rem)";
     fbProgress.classList.remove("anim");
-    
+
     doubtBtn.classList.remove("active");
     goToSongBtn.forEach((btn) => btn.classList.remove("active"));
     endBG.style.opacity = "0";
@@ -261,17 +260,16 @@ function startNextRound() {
     cardsContainer.innerHTML = "";
     cardsContainer.classList.remove("set");
     cardsContainer.style.pointerEvents = "all";
-    document.querySelector(".cardSection,.cards,.gap").style.cursor = "pointer";
-    
+
     currentCard.classList.remove("good", "wrong", "perk", "animateCard");
     currentCardText.classList.remove("animateText");
-    currentCard.style.display = "flex"; 
+    currentCard.style.display = "flex";
 
     // 4. Állapotok és játékosadatok frissítése a Hoston
     CheckProgress();
     listPlayers();
     updatePerkPanel();
-    
+
     // 5. Következő dal betöltése kaartyakkal
     playRandomSong();
     resetCurrentCardPos();
@@ -327,15 +325,14 @@ function listPlayers() {
         </h3>
         <p>
             <span class="score">${player.score} ${lang === "hu" ? "pont" : "points"}</span>
-            ${
-                player.perks > 0
-                    ? `
+            ${player.perks > 0
+                ? `
                 <span class="perks">
                     <span>${player.perks}</span>
                     <img class="perkicon" src="../media/perk.svg" alt="">
                 </span>
             `
-                    : ""
+                : ""
             }
         </p>
     </div>
@@ -376,7 +373,7 @@ function handlePerk(event) {
             break;
         default:
     }
-    updatePerkPanel();
+    //updatePerkPanel();
     listPlayers();
     savePlayers();
 }
@@ -384,10 +381,16 @@ function handlePerk(event) {
 const perkBtns = document.querySelectorAll(".perkbtn");
 function updatePerkPanel() {
     perkBtns.forEach((button) => {
-        button.querySelector(".info .perk-amount").textContent = difficulty < 2 ? button.id[1] : button.id[1] * 2;
-        if (players[currentPlayer].perks < (difficulty < 2 ? button.id[1] : button.id[1] * 2)) {
+        const cost = difficulty < 2 ? parseInt(button.id[1]) : parseInt(button.id[1]) * 2;
+
+        button.querySelector(".info .perk-amount").textContent = cost;
+
+        if (players[currentPlayer].perks < cost) {
             button.classList.add("disabled");
+        } else {
+            button.classList.remove("disabled");
         }
+
         button.addEventListener("click", handlePerk);
     });
 }
@@ -493,7 +496,6 @@ let isPlayerScored = false;
 function checkYear(id, cp, isAnswered, answerer) {
     players.forEach((p) => (p.isThiefMode = false));
     currentCard.classList.remove("perk");
-    document.querySelector(".cardSection,.cards,.gap").style.cursor = "default";
     const before = cp.cards[id - 1]?.year ?? null;
     const after = cp.cards[id + 1]?.year ?? null;
     const nextplayer = currentPlayer == players.length - 1 || players.length == 1 ? players[0] : players[currentPlayer + 1];
@@ -539,7 +541,7 @@ function checkYear(id, cp, isAnswered, answerer) {
     }, 2000);
     clearTimeout(nextPlayerTimeout);
     nextPlayerTimeout = setTimeout(() => {
-        if (!isDoubt && !isPaused) NextPlayer(); 
+        if (!isDoubt && !isPaused) NextPlayer();
     }, 10000);
 }
 const endBG = document.querySelector(".endbg");
@@ -679,14 +681,30 @@ let isPaused = false;
 let remainingTime;
 
 pauseBtn.addEventListener("click", () => {
+    if (isWinner) return;
     if (!isPaused) {
         song.pause();
+        setTimeout(() => {
+            if (isPaused) {
+                menuSong.play();
+                menuSong.volume = 0;
+                const fadeAudio = setInterval(() => {
+                    menuSong.volume += 0.01;
+                    console.log(menuSong.volume);
+                    if (menuSong.volume > VOLUME - 0.01) {
+                        clearInterval(fadeAudio);
+                    }
+                }, 100);
+            }
+        }, 2000);
         clearInterval(countdown);
         remainingTime = parseInt(timerElement.querySelector("#timer").textContent);
         openWindow(".pauseMenu");
+        startPauseLogoAnimation();
         pauseBtn.innerHTML = `<img src="../media/continue.svg" alt="">${lang == "hu" ? "Folytat" : "Resume"}`;
     } else {
         song.play();
+        menuSong.pause();
         if (difficulty > 0 && !isWinner) {
             countdown = setInterval(() => {
                 if (remainingTime > 0) {
@@ -713,9 +731,16 @@ pauseBtn.addEventListener("click", () => {
             }, 1000);
         }
         closeWindow(".pauseMenu");
+        stopPauseLogoAnimation();
         pauseBtn.innerHTML = `<img src="../media/pauseb.svg" alt="">${lang == "hu" ? "Szünet" : "Pause"}`;
     }
     isPaused = !isPaused;
+});
+document.addEventListener("keydown", (e) => {
+    if (e.code=== "Space") {
+        pauseBtn.click();
+        console.log("Space pressed");
+    }
 });
 
 function Log(text) {
@@ -820,6 +845,16 @@ function HandleWinner() {
         });
         //
         document.querySelector(".winnerPanel").classList.add("show");
+        document.querySelector(".winnerPanel").onclick = () => {
+            confetti(100);
+        };
+        document.querySelectorAll(".winnerPanel .winner *").forEach(e => {
+            e.classList.add("anim");
+        });
+        setTimeout(() => {
+            if (!localStorage.getItem("lessGraphicsMode"))confetti(100);
+        }, 1000);
+        pauseBtn.style.display = "none";
         gameProgress = 1;
         let allGameProgress = parseInt(localStorage.getItem("allGameProgress")) || 0;
         allGameProgress++;
@@ -909,6 +944,92 @@ function handlePhoneAnswer(peerId, answerYear) {
     }
 }
 
+//pause menu dvd alike
+const pauseLogo = document.querySelector(".pause-logo");
+const pauseArea = document.querySelector(".pause-logo-container");
+
+let logoX = 20;
+let logoY = 20;
+
+let velocityX = 1.5;
+let velocityY = 1.2;
+
+let animationFrame = null;
+
+function animatePauseLogo() {
+    if (!pauseMenu || !pauseLogo || !pauseArea) return;
+
+    // end anim
+    if (getComputedStyle(pauseMenu).display === "none") {
+        animationFrame = null;
+        pauseLogo.style.visibility = "hidden";
+        return;
+    }
+
+    pauseLogo.style.visibility = "visible";
+
+    const areaWidth = pauseArea.clientWidth;
+    const areaHeight = pauseArea.clientHeight;
+
+    const logoWidth = pauseLogo.offsetWidth;
+    const logoHeight = pauseLogo.offsetHeight;
+
+    logoX += velocityX;
+    logoY += velocityY;
+
+    // Bal / jobb fal
+    if (logoX <= 0) {
+        logoX = 0;
+        velocityX *= -1;
+        changeLogoColor();
+    }
+
+    if (logoX + logoWidth >= areaWidth) {
+        logoX = areaWidth - logoWidth;
+        velocityX *= -1;
+        changeLogoColor();
+    }
+
+    // Felső / alsó fal
+    if (logoY <= 0) {
+        logoY = 0;
+        velocityY *= -1;
+        changeLogoColor();
+    }
+
+    if (logoY + logoHeight >= areaHeight) {
+        logoY = areaHeight - logoHeight;
+        velocityY *= -1;
+        changeLogoColor();
+    }
+
+    pauseLogo.style.transform = `translate(${logoX}px, ${logoY}px)`;
+
+    animationFrame = requestAnimationFrame(animatePauseLogo);
+}
+
+function startPauseLogoAnimation() {
+    if (animationFrame !== null) return;
+
+    pauseLogo.style.visibility = "visible";
+    animationFrame = requestAnimationFrame(animatePauseLogo);
+}
+
+function stopPauseLogoAnimation() {
+    if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+    }
+
+    pauseLogo.style.visibility = "hidden";
+}
+function changeLogoColor() {
+    const hue = Math.floor(Math.random() * 360);
+    pauseLogo.style.filter = `hue-rotate(${hue}deg)`;
+}
+
+
+
 window.onload = async function () {
     loadSavedSongs(); // Load songs from localStorage
     loadPlayers(); // Load players
@@ -921,7 +1042,7 @@ window.onload = async function () {
     Log("song loaded");
     Log("cards loaded");
     resetCurrentCardPos();
-    
+
     console.log(localStorage.getItem("difficulty"));
     HideLoader();
 };

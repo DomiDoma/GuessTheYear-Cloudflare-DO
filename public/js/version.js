@@ -1,4 +1,4 @@
-VERSION = "0.6";
+VERSION = "0.7";
 
 const ver = localStorage.getItem("gty-ver");
 if (!ver || ver != VERSION) {

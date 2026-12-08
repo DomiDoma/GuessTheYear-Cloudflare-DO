@@ -8,7 +8,7 @@ class Player {
         this.cards = [
             /* 0, getRandomYear(), 0 */
         ];
-        this.perks = 30;
+        this.perks = 0;
         this.availPerks = 6;
         this.isScoredPrev = false;
     }
@@ -430,26 +430,28 @@ async function getMainColor(imageUrl) {
 //difficulty
 const difficultyOptions = document.querySelectorAll(".difficulty-option");
 const savedDifficultyText = document.getElementById("savedDifficulty");
-
+let savedDifficulty = localStorage.getItem("difficulty");
 // Load saved difficulty
-const savedDifficulty = localStorage.getItem("difficulty") || 1;
+if (!localStorage.getItem("difficulty")) {
+ savedDifficulty= 1
+localStorage.setItem("difficulty", savedDifficulty);
+}
 document.querySelector(`.difficulty-option[data-value="${savedDifficulty}"]`).classList.add("selected");
 
 difficultyOptions.forEach((option) => {
     option.addEventListener("click", () => {
         const selectedDifficulty = option.getAttribute("data-value");
-        if (selectedDifficulty == 2) {
-            if (confirm("This difficulty requires a new game, and resets the gained cards")) {
+        let prog = false;
+        players.forEach((player) => {
+        if (player.score > 0) {
+            prog = true;
+        }
+    });
                 difficultyOptions.forEach((opt) => opt.classList.remove("selected"));
                 option.classList.add("selected");
                 localStorage.setItem("difficulty", selectedDifficulty);
                 startGameBtn.style.display = "none";
-            }
-        } else {
-            difficultyOptions.forEach((opt) => opt.classList.remove("selected"));
-            option.classList.add("selected");
-            localStorage.setItem("difficulty", selectedDifficulty);
-        }
+            
     });
 });
 
@@ -663,13 +665,20 @@ function CheckAllGameProgress() {
         document.querySelector("button.gift").classList.remove("hidden");
     }
 }
+//show fun mode
+document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() === "f") {
+        document.querySelector("button.gift").classList.remove("hidden");
+    }
+});
+
 function loadInfo() {
     document.querySelector(".info-panel .inner").innerHTML = `
     <p>All fully played rounds: ${localStorage.getItem("allGameProgress")}</p>
             <p>Songs until repeats: ${JSON.parse(localStorage.getItem("availableSongs") || 0).length}</p>
             <p>Songs saved: ${JSON.parse(localStorage.getItem("savedSongs") || 0).length}</p>
             <p>Songs in game: ${JSON.parse(localStorage.getItem("selectedSongs") ||0).length}</p>
-            <p>Saved players: ${JSON.parse(localStorage.getItem("archivedPlayers")).length + JSON.parse(localStorage.getItem("players")).length}</p>
+            <p>Saved players: ${JSON.parse(localStorage.getItem("archivedPlayers")||0).length + JSON.parse(localStorage.getItem("players")).length}</p>
             <p>Game version: ${localStorage.getItem("gty-ver")}</p>
             <p></p>
     `;

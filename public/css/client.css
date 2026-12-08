@@ -8,6 +8,10 @@ body {
     padding-left: env(safe-area-inset-left);
     height: 100%;
 }
+*{
+    cursor: default !important;
+
+}
 html {
     height: 100%;
 }
@@ -411,9 +415,6 @@ body {
 
 /* player adder window */
 .players-panel {
-    top: 10rem;
-    left: 1rem;
-    right: 1rem;
     padding-bottom: 4rem;
 }
 .players-panel .inner {
@@ -423,13 +424,11 @@ body {
     transform: scale(0);
     opacity: 0;
     z-index: 2000;
-    left: 2rem;
-    right: 2rem;
-    top: 11rem;
 }
 #cameraWindow.show {
     transform: scale(1);
     opacity: 1;
+    pointer-events: all;
 }
 #cameraWindow video {
     aspect-ratio: 1/1;

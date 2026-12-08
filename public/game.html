@@ -35,21 +35,21 @@
         </button>
         <button class="pauseBtn"><img src="../media/pauseb.svg" alt="">Pause</button>
         <div class="pauseMenu window">
-            <img class="pause-logo" src="../media/logo.svg" alt="">
-            <h1>Game Paused</h1>
-            <div class="footer">
+            <div class="header">
+                <h2>Game Paused</h2>
+            </div>
+            <div class="inner">
                 <div class="flex">
-
                     <button class="exitBtn">
                         <img src="../media/exit.svg" alt="">Exit
                     </button>
                     <button class="newGame">
                         <img src="../media/new.svg" alt="">New
                     </button>
-
                 </div>
+            </div>
+            <div class="footer">
                 <div class="code-window"></div>
-
             </div>
         </div>
         <div class="header">
@@ -167,11 +167,13 @@
 
     <div class="autoPlayFail">
         <h1>Song is failing to load properly!</h1>
-        <h2>This browser may blocks autoplaying media. Check browser autoplay settings.</h2>
+        <h3>This browser may blocks autoplaying media or poor internet. Check browser autoplay settings. Try pausing and resuming game.</h3>
     </div>
 
 
-
+<div class="pause-logo-container">
+                <div class="pause-logo"></div>
+            </div>
 
 
     <div class="bg"></div>
